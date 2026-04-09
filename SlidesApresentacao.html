@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Podium - Apresentação do Projeto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Navigation Container */
+        .presentation-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* Slide Wrapper */
+        .slides-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* Navigation Buttons */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 20px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(251, 191, 36, 0.3);
+            border-color: rgba(251, 191, 36, 0.5);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .nav-prev {
+            left: 20px;
+        }
+
+        .nav-next {
+            right: 20px;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: #fbbf24;
+            width: 24px;
+            border-radius: 5px;
+        }
+
+        .progress-dot:hover {
+            background: #fbbf24;
+            transform: scale(1.2);
+        }
+
+        /* Page Counter */
+        .page-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #94a3b8;
+            z-index: 20;
+            font-family: 'Montserrat', sans-serif;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .page-counter span {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        /* All slide styles (preserved from original) */
+        .slide-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 60px;
+        }
+
+        .bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(147, 51, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(34, 211, 238, 0.05) 0%, transparent 30%);
+            background-size: 100% 100%;
+            z-index: 1;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 2;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            position: relative;
+            z-index: 10;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+
+        .header-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .header-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -1px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .footer-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .footer-item i {
+            color: #fbbf24;
+        }
+
+        /* Slide-specific styles */
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 40px rgba(251, 191, 36, 0.3);
+        }
+
+        .logo-icon i {
+            font-size: 40px;
+            color: white;
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 72px;
+            font-weight: 800;
+            color: white;
+            text-align: center;
+            letter-spacing: -3px;
+        }
+
+        .title span {
+            color: #fbbf24;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .decorative-line {
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+            margin: 20px auto;
+        }
+
+        .info-cards {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info-card i {
+            font-size: 24px;
+            color: #fbbf24;
+        }
+
+        .info-card-content {
+            text-align: left;
+        }
+
+        .info-card-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .info-card-value {
+            font-size: 16px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .authors {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .authors-title {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .authors-list {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .author-name {
+            font-size: 16px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .author-role {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .agenda-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .agenda-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .agenda-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .agenda-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .agenda-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .agenda-title i {
+            margin-right: 8px;
+            color: #fbbf24;
+        }
+
+        .agenda-description {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .differentials {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .diff-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .diff-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .diff-icon i {
+            font-size: 18px;
+            color: white;
+        }
+
+        .diff-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .diff-desc {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .stakeholders-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            flex: 1;
+        }
+
+        .stakeholder-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stakeholder-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .stakeholder-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stakeholder-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .stakeholder-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .stakeholder-role {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .stakeholder-1 .stakeholder-icon { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .stakeholder-2 .stakeholder-icon { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .stakeholder-3 .stakeholder-icon { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .stakeholder-4 .stakeholder-icon { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .use-case-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .use-case-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+
+        .use-case-icon i {
+            font-size: 18px;
+            color: white;
+        }
+
+        .use-case-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .use-case-desc {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .diagram-placeholder {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .diagram-placeholder i {
+            font-size: 60px;
+            color: #3b82f6;
+            opacity: 0.5;
+            margin-bottom: 15px;
+        }
+
+        .diagram-placeholder p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .requirements-table {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 15px 20px;
+            display: grid;
+            grid-template-columns: 100px 1fr 120px;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-header-item {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 120px;
+            gap: 15px;
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            display: inline-block;
+        }
+
+        .collections-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .collection-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .collection-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+
+        .collection-icon i {
+            font-size: 18px;
+            color: white;
+        }
+
+        .collection-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .collection-desc {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .story-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .story-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .story-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .story-text {
+            font-size: 13px;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        .story-highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        .story-1 .story-icon { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .story-2 .story-icon { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .story-3 .story-icon { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .story-4 .story-icon { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+
+        .architecture-container {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .component-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .component-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .component-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .component-icon i {
+            font-size: 16px;
+            color: white;
+        }
+
+        .component-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .component-desc {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .tech-table {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .schedule-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .schedule-row {
+            display: grid;
+            grid-template-columns: 80px 150px 1fr;
+            gap: 15px;
+            padding: 10px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sprint-id {
+            font-weight: 600;
+            color: #3b82f6;
+        }
+
+        .mvp-container {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .block-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+
+        .feature-item i.fa-check { color: #22c55e; }
+        .feature-item i.fa-times { color: #ef4444; }
+
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .criteria-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            gap: 8px;
+            font-size: 11px;
+            color: #e2e8f0;
+        }
+
+        .criteria-number {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .deliverables-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .deliverable-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .deliverable-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .deliverable-icon i { font-size: 14px; color: #3b82f6; }
+        .deliverable-text { font-size: 13px; color: #e2e8f0; }
+
+        .qa-section {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="presentation-container">
+    <div class="slides-wrapper" id="slidesWrapper">
+        <!-- SLIDE 1 - CAPA -->
+        <div class="slide active">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="grid-overlay"></div>
+                <div class="main-content" style="justify-content: center;">
+                    <div class="logo-area">
+                        <div class="logo-icon"><i class="fas fa-trophy"></i></div>
+                        <div class="logo-text">PODIUM</div>
+                    </div>
+                    <h1 class="title">Podium <span>Marketplace</span></h1>
+                    <p class="subtitle">Documento de Visão do Produto - DVP</p>
+                    <div class="decorative-line"></div>
+                    <div class="info-cards">
+                        <div class="info-card"><i class="fas fa-university"></i><div class="info-card-content"><div class="info-card-label">Instituição</div><div class="info-card-value">UPF - Universidade de Passo Fundo</div></div></div>
+                        <div class="info-card"><i class="fas fa-calendar-alt"></i><div class="info-card-content"><div class="info-card-label">Ano</div><div class="info-card-value">2026</div></div></div>
+                        <div class="info-card"><i class="fas fa-users"></i><div class="info-card-content"><div class="info-card-label">Projeto</div><div class="info-card-value">Acadêmico</div></div></div>
+                    </div>
+                    <div class="authors">
+                        <div class="authors-title">Autores do Projeto</div>
+                        <div class="authors-list">
+                            <div class="author"><div class="author-avatar">JL</div><div class="author-info"><div class="author-name">Jean L. Alba</div><div class="author-role">Frontend Developer</div></div></div>
+                            <div class="author"><div class="author-avatar">JB</div><div class="author-info"><div class="author-name">Junior B. de Souza</div><div class="author-role">Backend Developer</div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2 - AGENDA -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header">
+                    <div class="header-left"><div class="header-icon"><i class="fas fa-list-alt"></i></div><div><div class="header-title">O que vamos apresentar?</div><div class="header-subtitle">Agenda da apresentação - 15 minutos</div></div></div>
+                </div>
+                <div class="main-content">
+                    <div class="agenda-grid">
+                        <div class="agenda-item"><div class="agenda-number">1</div><div><div class="agenda-title"><i class="fas fa-eye"></i> Visão Geral do Produto</div><div class="agenda-description">Apresentação do conceito, objetivos e diferenciais do Podium</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">2</div><div><div class="agenda-title"><i class="fas fa-users"></i> Stakeholders</div><div class="agenda-description">Identificação dos principais envolvidos no projeto</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">3</div><div><div class="agenda-title"><i class="fas fa-project-diagram"></i> Diagramas de Caso de Uso</div><div class="agenda-description">Modelagem dos processos e interações do sistema</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">4</div><div><div class="agenda-title"><i class="fas fa-clipboard-list"></i> Requisitos e Histórias de Usuário</div><div class="agenda-description">Especificações funcionais e casos de uso</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">5</div><div><div class="agenda-title"><i class="fas fa-database"></i> Modelo de Dados (DER)</div><div class="agenda-description">Estrutura do banco de dados MongoDB</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">6</div><div><div class="agenda-title"><i class="fas fa-cogs"></i> Arquitetura e Tecnologias</div><div class="agenda-description">Stack tecnológico e arquitetura de microserviços</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">7</div><div><div class="agenda-title"><i class="fas fa-calendar-alt"></i> Cronograma e MVP</div><div class="agenda-description">Planejamento de desenvolvimento e entregas</div></div></div>
+                        <div class="agenda-item"><div class="agenda-number">8</div><div><div class="agenda-title"><i class="fas fa-rocket"></i> Produto Mínimo Viável</div><div class="agenda-description">Funcionalidades incluídas e critérios de aceite</div></div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3 - VISÃO GERAL -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-car"></i></div><div><div class="header-title">Podium - O que é?</div><div class="header-subtitle">Marketplace de serviços automotivos</div></div></div></div>
+                <div class="main-content">
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                        <p style="color: #e2e8f0; line-height: 1.6;">O <span style="color: #fbbf24; font-weight: 600;">Podium</span> é um marketplace de serviços automotivos que conecta motoristas e oficinas mecânicas de forma inteligente. Nossa plataforma oferece <span style="color: #fbbf24;">geolocalização em tempo real</span>, <span style="color: #fbbf24;">sistema de classificação Ouro/Prata/Bronze</span> e <span style="color: #fbbf24;">orçamentos digitais</span> para facilitar a comunicação entre prestadores e clientes.</p>
+                    </div>
+                    <div class="differentials">
+                        <div class="diff-item"><div class="diff-icon"><i class="fas fa-map-marker-alt"></i></div><div><div class="diff-title">Geolocalização em Tempo Real</div><div class="diff-desc">Encontre oficinas próximas com precisão GPS</div></div></div>
+                        <div class="diff-item"><div class="diff-icon"><i class="fas fa-medal"></i></div><div><div class="diff-title">Sistema de Classificação</div><div class="diff-desc">Ouro, Prata e Bronze para qualidade</div></div></div>
+                        <div class="diff-item"><div class="diff-icon"><i class="fas fa-camera"></i></div><div><div class="diff-title">Orçamentos Digitais</div><div class="diff-desc">Envio de fotos para diagnóstico</div></div></div>
+                        <div class="diff-item"><div class="diff-icon"><i class="fas fa-star"></i></div><div><div class="diff-title">Gamificação</div><div class="diff-desc">Sistema de reputação e recompensas</div></div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4 - STAKEHOLDERS -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-users"></i></div><div><div class="header-title">Principais Stakeholders do Projeto</div><div class="header-subtitle">Identificação dos envolvidos no ecossistema Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="stakeholders-grid">
+                        <div class="stakeholder-card stakeholder-1"><div class="stakeholder-icon"><i class="fas fa-car"></i></div><div><div class="stakeholder-title">Motoristas/Usuários Finais</div><div class="stakeholder-role">Utilizam o app para encontrar oficinas, solicitar serviços e avaliar prestadores</div></div></div>
+                        <div class="stakeholder-card stakeholder-2"><div class="stakeholder-icon"><i class="fas fa-store"></i></div><div><div class="stakeholder-title">Proprietários de Oficinas/Lojas</div><div class="stakeholder-role">Cadastram serviços, gerenciam perfil e respondem a orçamentos</div></div></div>
+                        <div class="stakeholder-card stakeholder-3"><div class="stakeholder-icon"><i class="fas fa-code"></i></div><div><div class="stakeholder-title">Equipe de Desenvolvimento</div><div class="stakeholder-role">Manutenção de código, servidores e infraestrutura técnica</div></div></div>
+                        <div class="stakeholder-card stakeholder-4"><div class="stakeholder-icon"><i class="fas fa-crown"></i></div><div><div class="stakeholder-title">Gestor do Podium</div><div class="stakeholder-role">Define critérios de classificação e regras da plataforma</div></div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5 - DIAGRAMA DE CASOS DE USO -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-project-diagram"></i></div><div><div class="header-title">Diagrama de Casos de Uso - Geral</div><div class="header-subtitle">Modelagem dos processos e interações do sistema Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="diagram-placeholder"><i class="fas fa-sitemap"></i><p>[INSERIR IMAGEM AQUI: media/image1.png]</p><p style="font-size: 12px;">Diagrama de Casos de Uso - Sistema Podium</p></div>
+                    <div class="use-cases-grid">
+                        <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-sign-in-alt"></i></div><div class="use-case-title">UC01: Gerenciar Login</div><div class="use-case-desc">Autenticação e gestão de sessão</div></div>
+                        <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-map-marker-alt"></i></div><div class="use-case-title">UC05: Buscar Prestadores</div><div class="use-case-desc">Busca por GPS e proximidade</div></div>
+                        <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-store"></i></div><div class="use-case-title">UC07: Vitrine Digital</div><div class="use-case-desc">Gerenciar perfil e serviços</div></div>
+                        <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-star"></i></div><div class="use-case-title">UC10: Avaliar Serviço</div><div class="use-case-desc">Avaliação e feedback</div></div>
+                        <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-medal"></i></div><div class="use-case-title">UC12: Classificação</div><div class="use-case-desc">Critérios de ranking</div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6 - REQUISITOS ESSENCIAIS -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-clipboard-list"></i></div><div><div class="header-title">Requisitos Essenciais (Prioridade 1)</div><div class="header-subtitle">9 requisitos funcionais principais do sistema Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="requirements-table">
+                        <div class="table-header"><div class="table-header-item">Código</div><div class="table-header-item">Requisito</div><div class="table-header-item">Prioridade</div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF01</span></div><div>Autenticação e Identidade Segura</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF02</span></div><div>Painel de Experiência do Cliente</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF04</span></div><div>Inventário de Garagem Digital</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF05</span></div><div>Motor de Compatibilidade de Serviço</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF06</span></div><div>Vitrine Digital e Portfólio</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF07</span></div><div>Central de Orçamentos e Leads</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF09</span></div><div>Engine de Geolocalização Real-Time</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF10</span></div><div>Barramento de Notificações</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF12</span></div><div>Algoritmo de Ranking Podium</div><div><span class="priority-badge">Alta</span></div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7 - HISTÓRIAS DE USUÁRIO -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-book-reader"></i></div><div><div class="header-title">Histórias de Usuário em Destaque</div><div class="header-subtitle">4 histórias principais do sistema Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="story-card story-1"><div class="story-icon"><i class="fas fa-search"></i></div><div><div class="story-text"><span class="story-highlight">COMO</span> motorista, <span class="story-highlight">QUERO</span> visualizar prestadores num raio de até 50km, <span class="story-highlight">PARA</span> encontrar socorro ou manutenção rápida perto de mim.</div></div></div>
+                    <div class="story-card story-2"><div class="story-icon"><i class="fas fa-camera"></i></div><div><div class="story-text"><span class="story-highlight">COMO</span> motorista, <span class="story-highlight">QUERO</span> enviar descrição do defeito e fotos, <span class="story-highlight">PARA</span> receber uma estimativa de preço sem sair de casa.</div></div></div>
+                    <div class="story-card story-3"><div class="story-icon"><i class="fas fa-star"></i></div><div><div class="story-text"><span class="story-highlight">COMO</span> motorista, <span class="story-highlight">QUERO</span> avaliar o serviço prestado, <span class="story-highlight">PARA</span> contribuir com a confiabilidade da plataforma.</div></div></div>
+                    <div class="story-card story-4"><div class="story-icon"><i class="fas fa-store"></i></div><div><div class="story-text"><span class="story-highlight">COMO</span> proprietário de oficina, <span class="story-highlight">QUERO</span> editar meu catálogo e horários, <span class="story-highlight">PARA</span> manter meu perfil atualizado.</div></div></div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8 - MODELO LÓGICO DER -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-database"></i></div><div><div class="header-title">Modelo Lógico - DER (MongoDB)</div><div class="header-subtitle">8 coleções principais do sistema Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="diagram-placeholder"><i class="fas fa-database"></i><p>[INSERIR IMAGEM AQUI: media/image9.png]</p><p style="font-size: 12px;">Diagrama Entidade-Relacionamento - MongoDB</p></div>
+                    <div class="collections-grid">
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-users"></i></div><div class="collection-name">usuarios</div><div class="collection-desc">Dados de autenticação</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-car"></i></div><div class="collection-name">veiculos</div><div class="collection-desc">Veículos cadastrados</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-store"></i></div><div class="collection-name">prestadores</div><div class="collection-desc">Dados das oficinas</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-tools"></i></div><div class="collection-name">servicos</div><div class="collection-desc">Catálogo de serviços</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-file-invoice-dollar"></i></div><div class="collection-name">orcamentos</div><div class="collection-desc">Orçamentos e leads</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-star"></i></div><div class="collection-name">avaliacoes</div><div class="collection-desc">Avaliações</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-bell"></i></div><div class="collection-name">notificacoes</div><div class="collection-desc">Notificações</div></div>
+                        <div class="collection-item"><div class="collection-icon"><i class="fas fa-chart-line"></i></div><div class="collection-name">log_ranking</div><div class="collection-desc">Logs de ranking</div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9 - ARQUITETURA -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-network-wired"></i></div><div><div class="header-title">Arquitetura de Microserviços</div><div class="header-subtitle">Pipeline de componentes e padrões arquiteturais</div></div></div></div>
+                <div class="main-content">
+                    <div class="architecture-container">
+                        <div style="flex: 0 0 250px;">
+                            <div class="component-card"><div class="component-header"><div class="component-icon"><i class="fas fa-mobile-alt"></i></div><div class="component-title">Cliente</div></div><div class="component-desc">Kotlin Multiplatform + MVVM</div></div>
+                            <div class="component-card"><div class="component-header"><div class="component-icon"><i class="fas fa-server"></i></div><div class="component-title">API Gateway</div></div><div class="component-desc">Node.js + Express</div></div>
+                            <div class="component-card"><div class="component-header"><div class="component-icon"><i class="fas fa-database"></i></div><div class="component-title">Banco de Dados</div></div><div class="component-desc">MongoDB Atlas + Redis</div></div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="diagram-placeholder"><i class="fas fa-project-diagram"></i><p>[INSERIR IMAGEM AQUI: media/image8.png]</p><p style="font-size: 12px;">Diagrama de Arquitetura - Microserviços</p></div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-shield-alt"></i> Circuit Breaker</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-exchange-alt"></i> CQRS Parcial</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-bolt"></i> Event-Driven</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-database"></i> Database per Service</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10 - TECNOLOGIAS -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-cogs"></i></div><div><div class="header-title">Tecnologias do Projeto</div><div class="header-subtitle">Stack tecnológico e ferramentas utilizadas</div></div></div></div>
+                <div class="main-content">
+                    <div class="tech-table">
+                        <div class="table-header"><div class="table-header-item">Categoria</div><div class="table-header-item">Tecnologia</div><div class="table-header-item">Versão</div></div>
+                        <div class="table-row"><div>Frontend</div><div>Kotlin Multiplatform <span style="color:#22c55e; font-size:11px;"><i class="fas fa-check"></i> Cross-platform</span></div><div>1.9+</div></div>
+                        <div class="table-row"><div>Backend</div><div>Node.js + TypeScript</div><div>24.x / 5.x</div></div>
+                        <div class="table-row"><div>Banco de Dados</div><div>MongoDB Atlas + Prisma</div><div>7.0+ / 5.x</div></div>
+                        <div class="table-row"><div>Cache</div><div>Redis</div><div>7.2+</div></div>
+                        <div class="table-row"><div>IA/Orquestração</div><div>n8n + Google Gemini</div><div>2.16 / 1.5 Flash</div></div>
+                        <div class="table-row"><div>Notificações</div><div>Firebase Cloud Messaging</div><div>-</div></div>
+                        <div class="table-row"><div>Geolocalização</div><div>Google Maps API</div><div>3.64.2</div></div>
+                        <div class="table-row"><div>Containerização</div><div>Docker + Kubernetes</div><div>24+ / 1.28+</div></div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11 - CRONOGRAMA -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-calendar-alt"></i></div><div><div class="header-title">Cronograma - 11 Sprints (12/04 a 02/07)</div><div class="header-subtitle">Desenvolvimento do projeto Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="schedule-container">
+                        <div class="table-header"><div class="table-header-item">Sprint</div><div class="table-header-item">Período</div><div class="table-header-item">Entregável</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 0</div><div>12/04 a 18/04</div><div>Setup Inicial</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 1</div><div>19/04 a 25/04</div><div>Autenticação</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 2</div><div>26/04 a 02/05</div><div>Perfil e Veículos</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 3</div><div>03/05 a 09/05</div><div>Geolocalização</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 4</div><div>10/05 a 16/05</div><div>Filtros</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 5</div><div>17/05 a 23/05</div><div>Prestadores</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 6</div><div>24/05 a 30/05</div><div>Orçamentos</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 7</div><div>31/05 a 06/06</div><div>Ranking + Notificações</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 8</div><div>07/06 a 13/06</div><div>Avaliações</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 9</div><div>14/06 a 20/06</div><div>Ofertas + Dashboards</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 10</div><div>21/06 a 27/06</div><div>IA e Recomendações</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 11</div><div>28/06 a 02/07</div><div>Entrega Final</div></div>
+                    </div>
+                    <div style="margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; text-align: center;">
+                        <i class="fas fa-user" style="color:#fbbf24;"></i> Jean L. Alba → Frontend (Kotlin) &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-user" style="color:#fbbf24;"></i> Junior B. de Souza → Backend (Node.js)
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12 - MVP -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-rocket"></i></div><div><div class="header-title">MVP - Versão 1.0</div><div class="header-subtitle">Produto Mínimo Viável do sistema Podium</div></div></div></div>
+                <div class="main-content">
+                    <div class="mvp-container">
+                        <div style="flex: 0 0 280px;">
+                            <div class="block-card"><div class="component-header"><div class="component-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a);"><i class="fas fa-check-circle"></i></div><div class="component-title">✅ Funcionalidades Incluídas</div></div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF01 - Autenticação</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF02 - Painel de Experiência</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF04 - Inventário Digital</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF05 - Motor de Compatibilidade</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF06 - Vitrine Digital</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF07 - Central de Orçamentos</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF09 - Geolocalização</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF10 - Notificações</div>
+                                <div class="feature-item"><i class="fas fa-check"></i> RF12 - Ranking Podium</div>
+                            </div>
+                            <div class="block-card"><div class="component-header"><div class="component-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);"><i class="fas fa-times-circle"></i></div><div class="component-title">❌ Excluídas do MVP</div></div>
+                                <div class="feature-item"><i class="fas fa-times"></i> RF03 - Gestão de Histórico</div>
+                                <div class="feature-item"><i class="fas fa-times"></i> RF08 - Ofertas Relâmpago</div>
+                                <div class="feature-item"><i class="fas fa-times"></i> RF11 - IA de Prospecção</div>
+                                <div class="feature-item"><i class="fas fa-times"></i> RF13 - Anti-Fraude</div>
+                                <div class="feature-item"><i class="fas fa-times"></i> RF14 - Recomendação Preditiva</div>
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="block-card"><div class="component-header"><div class="component-icon"><i class="fas fa-list-check"></i></div><div class="component-title">📋 Critérios de Aceite</div></div>
+                                <div class="criteria-grid">
+                                    <div class="criteria-item"><div class="criteria-number">1</div><div>Cadastro e login funcionando</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">2</div><div>CRUD de veículos</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">3</div><div>Busca por oficinas próximas</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">4</div><div>Solicitação de orçamento com até 3 fotos</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">5</div><div>Notificação push para prestador</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">6</div><div>Resposta com valor estimado</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">7</div><div>Aceite/recusa do orçamento</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">8</div><div>Avaliação do serviço finalizado</div></div>
+                                    <div class="criteria-item"><div class="criteria-number">9</div><div>Exibição da classificação Ouro/Prata/Bronze</div></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 15px; margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; justify-content: center;">
+                                <div><span style="background:#3b82f6; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Alpha: <strong>02/05</strong></div>
+                                <div><span style="background:#fbbf24; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Beta: <strong>16/05</strong></div>
+                                <div><span style="background:#22c55e; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP RC: <strong>13/06</strong></div>
+                                <div><span style="background:#8b5cf6; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Final: <strong>02/07</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13 - CONCLUSÃO -->
+        <div class="slide">
+            <div class="slide-container">
+                <div class="bg-pattern"></div>
+                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-flag-checkered"></i></div><div><div class="header-title">Conclusão</div><div class="header-subtitle">Entregáveis e conquistas do projeto Podium</div></div></div></div>
+                <div class="main-content">
+                    <div style="display: flex; gap: 20px; flex: 1;">
+                        <div style="flex: 1;">
+                            <div class="block-card"><div class="component-header"><div class="component-icon"><i class="fas fa-check-circle"></i></div><div class="component-title">Entregáveis do Podium</div></div>
+                                <div class="deliverables-list">
+                                    <div class="deliverable-item"><div class="deliverable-icon"><i class="fas fa-search"></i></div><div class="deliverable-text"><strong>Busca inteligente</strong> por geolocalização</div></div>
+                                    <div class="deliverable-item"><div class="deliverable-icon"><i class="fas fa-dollar-sign"></i></div><div class="deliverable-text"><strong>Orçamentos digitais</strong> com envio de fotos</div></div>
+                                    <div class="deliverable-item"><div class="deliverable-icon"><i class="fas fa-star"></i></div><div class="deliverable-text"><strong>Sistema de gamificação</strong> Ouro/Prata/Bronze</div></div>
+                                    <div class="deliverable-item"><div class="deliverable-icon"><i class="fas fa-bell"></i></div><div class="deliverable-text"><strong>Notificações</strong> em tempo real</div></div>
+                                    <div class="deliverable-item"><div class="deliverable-icon"><i class="fas fa-server"></i></div><div class="deliverable-text"><strong>Arquitetura escalável</strong> (microserviços)</div></div>
+                                    <div class="deliverable-item"><div class="deliverable-icon"><i class="fas fa-mobile-alt"></i></div><div class="deliverable-text"><strong>App cross-platform</strong> (Kotlin Multiplatform)</div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="block-card"><div class="component-header"><div class="component-icon"><i class="fas fa-shield-alt"></i></div><div class="component-title">Requisitos Não-Funcionais Atendidos</div></div>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div style="background: rgba(34,197,94,0.2); border-radius: 8px; padding: 12px;"><i class="fas fa-check-circle" style="color:#22c55e;"></i> Projeto alinhado com LGPD <span style="color:#22c55e;">(RNF03 ✓)</span></div>
+                                    <div style="background: rgba(34,197,94,0.2); border-radius: 8px; padding: 12px;"><i class="fas fa-check-circle" style="color:#22c55e;"></i> SLA de 99,9% disponibilidade <span style="color:#22c55e;">(RNF05 ✓)</span></div>
+                                    <div style="background: rgba(34,197,94,0.2); border-radius: 8px; padding: 12px;"><i class="fas fa-check-circle" style="color:#22c55e;"></i> Resposta em &lt; 2 segundos <span style="color:#22c55e;">(RNF01 ✓)</span></div>
+                                </div>
+                            </div>
+                            <div class="qa-section">
+                                <div class="qa-header"><div class="qa-icon"><i class="fas fa-question-circle"></i></div><div class="qa-title">📌 PERGUNTAS?</div></div>
+                                <div class="qa-text">Obrigado pela atenção! Estamos disponíveis para esclarecer qualquer dúvida sobre o projeto Podium.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="nav-btn nav-prev" id="prevBtn"><i class="fas fa-chevron-left"></i></div>
+    <div class="nav-btn nav-next" id="nextBtn"><i class="fas fa-chevron-right"></i></div>
+
+    <!-- Progress Indicator -->
+    <div class="progress-indicator" id="progressIndicator"></div>
+
+    <!-- Page Counter -->
+    <div class="page-counter" id="pageCounter">Slide <span id="currentPage">1</span> / <span id="totalPages">13</span></div>
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressIndicator = document.getElementById('progressIndicator');
+    const currentPageSpan = document.getElementById('currentPage');
+    const totalPagesSpan = document.getElementById('totalPages');
+    
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+    
+    totalPagesSpan.textContent = totalSlides;
+    
+    // Create progress dots
+    for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.classList.add('progress-dot');
+        if (i === 0) dot.classList.add('active');
+        dot.addEventListener('click', () => goToSlide(i));
+        progressIndicator.appendChild(dot);
+    }
+    
+    const dots = document.querySelectorAll('.progress-dot');
+    
+    function updateSlides() {
+        slides.forEach((slide, index) => {
+            if (index === currentSlide) {
+                slide.classList.add('active');
+            } else {
+                slide.classList.remove('active');
+            }
+        });
+        
+        dots.forEach((dot, index) => {
+            if (index === currentSlide) {
+                dot.classList.add('active');
+            } else {
+                dot.classList.remove('active');
+            }
+        });
+        
+        currentPageSpan.textContent = currentSlide + 1;
+    }
+    
+    function goToSlide(index) {
+        if (index >= 0 && index < totalSlides) {
+            currentSlide = index;
+            updateSlides();
+        }
+    }
+    
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+            updateSlides();
+        }
+    }
+    
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            updateSlides();
+        }
+    }
+    
+    // Event listeners
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            prevSlide();
+        } else if (e.key === 'ArrowRight') {
+            nextSlide();
+        }
+    });
+    
+    // Initialize
+    updateSlides();
+</script>
+</body>
+</html>

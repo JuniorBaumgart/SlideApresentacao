@@ -155,12 +155,32 @@
             width: 100%;
             height: 100%;
             position: relative;
-            overflow: hidden;
+            overflow-y: auto; /* Permite scroll vertical se necessário */
+            overflow-x: hidden;
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
             display: flex;
             flex-direction: column;
             padding: 40px 60px;
         }
+
+        /* Scrollbar personalizada para o slide */
+        .slide-container::-webkit-scrollbar,
+        .main-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .slide-container::-webkit-scrollbar-track,
+        .main-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .slide-container::-webkit-scrollbar-thumb,
+        .main-content::-webkit-scrollbar-thumb {
+            background: #fbbf24;
+            border-radius: 3px;
+        }
+
 
         .bg-pattern {
             position: absolute;
@@ -195,6 +215,8 @@
             flex: 1;
             display: flex;
             flex-direction: column;
+            min-height: 0;
+            overflow-y: auto; /* Scroll interno se o conteúdo ultrapassar */
         }
 
         .header {
@@ -606,28 +628,51 @@
 
         .use-case-desc {
             font-size: 11px;
-            color: #94a3b8;
+            color: #ffffff !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            line-height: 1.3;
         }
 
+        /* Ajuste para o container do diagrama - IMAGEM GRANDE COM SCROLL */
         .diagram-placeholder {
             background: rgba(255, 255, 255, 0.05);
             border: 2px dashed rgba(255, 255, 255, 0.2);
             border-radius: 12px;
-            padding: 40px;
+            padding: 15px;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+            max-height: 450px;
+            overflow-y: auto;
+            display: block;
         }
 
-        .diagram-placeholder i {
-            font-size: 60px;
-            color: #3b82f6;
-            opacity: 0.5;
-            margin-bottom: 15px;
+        .diagram-placeholder img {
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .diagram-placeholder::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .diagram-placeholder::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .diagram-placeholder::-webkit-scrollbar-thumb {
+            background: #fbbf24;
+            border-radius: 4px;
         }
 
         .diagram-placeholder p {
+            margin-top: 10px;
             color: #94a3b8;
-            font-size: 14px;
+            font-size: 12px;
         }
 
         .requirements-table {
@@ -920,6 +965,108 @@
             text-align: center;
             margin-top: 15px;
         }
+
+        /* Modal de Zoom para Imagens - COM PAN */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .image-modal.active {
+            display: flex;
+        }
+
+        .modal-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            cursor: grab;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-container:active {
+            cursor: grabbing;
+        }
+        /* Ajustes para o modal de zoom */
+        .modal-image {
+            max-width: 90vw;
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            cursor: grab;
+            transition: transform 0.1s ease;
+            user-select: none;
+            display: block;
+        }
+
+        .modal-image:active {
+            cursor: grabbing;
+        }
+
+        .modal-image.zoomed {
+            cursor: grab;
+        }
+
+        .image-modal .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 40px;
+            color: white;
+            cursor: pointer;
+            z-index: 1001;
+            background: rgba(0,0,0,0.5);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .image-modal .close-modal:hover {
+            background: #fbbf24;
+            color: #0f172a;
+            transform: scale(1.1);
+        }
+
+        .zoom-instruction {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #94a3b8;
+            font-size: 14px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 1002;
+        }
+
+        .diagram-placeholder img {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .diagram-placeholder img:hover {
+            opacity: 0.9;
+            transform: scale(1.01);
+        }
     </style>
 </head>
 <body>
@@ -959,7 +1106,7 @@
             <div class="slide-container">
                 <div class="bg-pattern"></div>
                 <div class="header">
-                    <div class="header-left"><div class="header-icon"><i class="fas fa-list-alt"></i></div><div><div class="header-title">O que vamos apresentar?</div><div class="header-subtitle">Agenda da apresentação - 15 minutos</div></div></div>
+                    <div class="header-left"><div class="header-icon"><i class="fas fa-list-alt"></i></div><div><div class="header-title">O que vamos apresentar?</div></div></div>
                 </div>
                 <div class="main-content">
                     <div class="agenda-grid">
@@ -1018,9 +1165,20 @@
         <div class="slide">
             <div class="slide-container">
                 <div class="bg-pattern"></div>
-                <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-project-diagram"></i></div><div><div class="header-title">Diagrama de Casos de Uso - Geral</div><div class="header-subtitle">Modelagem dos processos e interações do sistema Podium</div></div></div></div>
+                <div class="header">
+                    <div class="header-left">
+                        <div class="header-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div>
+                            <div class="header-title">Diagrama de Casos de Uso - Geral</div>
+                            <div class="header-subtitle">Modelagem dos processos e interações do sistema Podium</div>
+                        </div>
+                    </div>
+                </div>
                 <div class="main-content">
-                    <div class="diagram-placeholder"><i class="fas fa-sitemap"></i><p>[INSERIR IMAGEM AQUI: media/image1.png]</p><p style="font-size: 12px;">Diagrama de Casos de Uso - Sistema Podium</p></div>
+                    <div class="diagram-placeholder">
+                        <img src="./images/Diagrama Geral.png" alt="Diagrama de Casos de Uso">
+                        <p style="font-size: 12px; margin-top: 10px;">Diagrama de Casos de Uso - Sistema Podium</p>
+                    </div>
                     <div class="use-cases-grid">
                         <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-sign-in-alt"></i></div><div class="use-case-title">UC01: Gerenciar Login</div><div class="use-case-desc">Autenticação e gestão de sessão</div></div>
                         <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-map-marker-alt"></i></div><div class="use-case-title">UC05: Buscar Prestadores</div><div class="use-case-desc">Busca por GPS e proximidade</div></div>
@@ -1029,7 +1187,12 @@
                         <div class="use-case-item"><div class="use-case-icon"><i class="fas fa-medal"></i></div><div class="use-case-title">UC12: Classificação</div><div class="use-case-desc">Critérios de ranking</div></div>
                     </div>
                 </div>
-                <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
+                <div class="footer">
+                    <div class="footer-info">
+                        <div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div>
+                        <div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1041,15 +1204,15 @@
                 <div class="main-content">
                     <div class="requirements-table">
                         <div class="table-header"><div class="table-header-item">Código</div><div class="table-header-item">Requisito</div><div class="table-header-item">Prioridade</div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF01</span></div><div>Autenticação e Identidade Segura</div><div><span class="priority-badge">Alta</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF02</span></div><div>Painel de Experiência do Cliente</div><div><span class="priority-badge">Alta</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF04</span></div><div>Inventário de Garagem Digital</div><div><span class="priority-badge">Média</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF05</span></div><div>Motor de Compatibilidade de Serviço</div><div><span class="priority-badge">Média</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF06</span></div><div>Vitrine Digital e Portfólio</div><div><span class="priority-badge">Média</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF07</span></div><div>Central de Orçamentos e Leads</div><div><span class="priority-badge">Alta</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF09</span></div><div>Engine de Geolocalização Real-Time</div><div><span class="priority-badge">Alta</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF10</span></div><div>Barramento de Notificações</div><div><span class="priority-badge">Média</span></div></div>
-                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF12</span></div><div>Algoritmo de Ranking Podium</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF01</span></div><div class="use-case-desc">Autenticação e Identidade Segura</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF02</span></div><div class="use-case-desc">Painel de Experiência do Cliente</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF04</span></div><div class="use-case-desc">Inventário de Garagem Digital</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF05</span></div><div class="use-case-desc">Motor de Compatibilidade de Serviço</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF06</span></div><div class="use-case-desc">Vitrine Digital e Portfólio</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF07</span></div><div class="use-case-desc">Central de Orçamentos e Leads</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF09</span></div><div class="use-case-desc">Engine de Geolocalização Real-Time</div><div><span class="priority-badge">Alta</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF10</span></div><div class="use-case-desc">Barramento de Notificações</div><div><span class="priority-badge">Média</span></div></div>
+                        <div class="table-row"><div><span style="color:#3b82f6; font-weight:600;">RF12</span></div><div class="use-case-desc">Algoritmo de Ranking Podium</div><div><span class="priority-badge">Alta</span></div></div>
                     </div>
                 </div>
                 <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
@@ -1077,7 +1240,10 @@
                 <div class="bg-pattern"></div>
                 <div class="header"><div class="header-left"><div class="header-icon"><i class="fas fa-database"></i></div><div><div class="header-title">Modelo Lógico - DER (MongoDB)</div><div class="header-subtitle">8 coleções principais do sistema Podium</div></div></div></div>
                 <div class="main-content">
-                    <div class="diagram-placeholder"><i class="fas fa-database"></i><p>[INSERIR IMAGEM AQUI: media/image9.png]</p><p style="font-size: 12px;">Diagrama Entidade-Relacionamento - MongoDB</p></div>
+                    <div class="diagram-placeholder">
+                        <img src="./images/Modelo Lógico Atlas MongoDB.png" alt="Diagrama de Casos de Uso">
+                        <p style="font-size: 12px;">Diagrama Entidade-Relacionamento - MongoDB</p>
+                    </div>
                     <div class="collections-grid">
                         <div class="collection-item"><div class="collection-icon"><i class="fas fa-users"></i></div><div class="collection-name">usuarios</div><div class="collection-desc">Dados de autenticação</div></div>
                         <div class="collection-item"><div class="collection-icon"><i class="fas fa-car"></i></div><div class="collection-name">veiculos</div><div class="collection-desc">Veículos cadastrados</div></div>
@@ -1106,12 +1272,15 @@
                             <div class="component-card"><div class="component-header"><div class="component-icon"><i class="fas fa-database"></i></div><div class="component-title">Banco de Dados</div></div><div class="component-desc">MongoDB Atlas + Redis</div></div>
                         </div>
                         <div style="flex: 1;">
-                            <div class="diagram-placeholder"><i class="fas fa-project-diagram"></i><p>[INSERIR IMAGEM AQUI: media/image8.png]</p><p style="font-size: 12px;">Diagrama de Arquitetura - Microserviços</p></div>
+                            <div class="diagram-placeholder">
+                                <img src="./images/Diagrama de Arquitetura.png" alt="Diagrama de Casos de Uso">
+                                <p style="font-size: 12px;">Diagrama de Arquitetura - Microserviços</p>
+                            </div>
                             <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
-                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-shield-alt"></i> Circuit Breaker</div>
-                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-exchange-alt"></i> CQRS Parcial</div>
-                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-bolt"></i> Event-Driven</div>
-                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px;"><i class="fas fa-database"></i> Database per Service</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px; color: white;"><i style="color: white;" class="fas fa-shield-alt"></i> Circuit Breaker</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px; color: white;"><i style="color: white;" class="fas fa-exchange-alt"></i> CQRS Parcial</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px; color: white;"><i style="color: white;" class="fas fa-bolt"></i> Event-Driven</div>
+                                <div style="background: rgba(59,130,246,0.2); border-radius: 8px; padding: 8px 12px; color: white;"><i style="color: white;" class="fas fa-database"></i> Database per Service</div>
                             </div>
                         </div>
                     </div>
@@ -1128,14 +1297,14 @@
                 <div class="main-content">
                     <div class="tech-table">
                         <div class="table-header"><div class="table-header-item">Categoria</div><div class="table-header-item">Tecnologia</div><div class="table-header-item">Versão</div></div>
-                        <div class="table-row"><div>Frontend</div><div>Kotlin Multiplatform <span style="color:#22c55e; font-size:11px;"><i class="fas fa-check"></i> Cross-platform</span></div><div>1.9+</div></div>
-                        <div class="table-row"><div>Backend</div><div>Node.js + TypeScript</div><div>24.x / 5.x</div></div>
-                        <div class="table-row"><div>Banco de Dados</div><div>MongoDB Atlas + Prisma</div><div>7.0+ / 5.x</div></div>
-                        <div class="table-row"><div>Cache</div><div>Redis</div><div>7.2+</div></div>
-                        <div class="table-row"><div>IA/Orquestração</div><div>n8n + Google Gemini</div><div>2.16 / 1.5 Flash</div></div>
-                        <div class="table-row"><div>Notificações</div><div>Firebase Cloud Messaging</div><div>-</div></div>
-                        <div class="table-row"><div>Geolocalização</div><div>Google Maps API</div><div>3.64.2</div></div>
-                        <div class="table-row"><div>Containerização</div><div>Docker + Kubernetes</div><div>24+ / 1.28+</div></div>
+                        <div class="table-row" style="color: white;"><div>Frontend</div><div>Kotlin Multiplatform </div><div>1.9+</div></div>
+                        <div class="table-row" style="color: white;"><div>Backend</div><div>Node.js + TypeScript</div><div>24.x / 5.x</div></div>
+                        <div class="table-row" style="color: white;"><div>Banco de Dados</div><div>MongoDB Atlas + Prisma</div><div>7.0+ / 5.x</div></div>
+                        <div class="table-row" style="color: white;"><div>Cache</div><div>Redis</div><div>7.2+</div></div>
+                        <div class="table-row" style="color: white;"><div>IA/Orquestração</div><div>n8n + Google Gemini</div><div>2.16 / 1.5 Flash</div></div>
+                        <div class="table-row" style="color: white;"><div>Notificações</div><div>Firebase Cloud Messaging</div><div>-</div></div>
+                        <div class="table-row" style="color: white;"><div>Geolocalização</div><div>Google Maps API</div><div>3.64.2</div></div>
+                        <div class="table-row" style="color: white;"><div>Containerização</div><div>Docker + Kubernetes</div><div>24+ / 1.28+</div></div>
                     </div>
                 </div>
                 <div class="footer"><div class="footer-info"><div class="footer-item"><i class="fas fa-user"></i><span>Jean L. Alba | Junior B. de Souza</span></div><div class="footer-item"><i class="fas fa-university"></i><span>UPF - 2026</span></div></div></div>
@@ -1150,20 +1319,20 @@
                 <div class="main-content">
                     <div class="schedule-container">
                         <div class="table-header"><div class="table-header-item">Sprint</div><div class="table-header-item">Período</div><div class="table-header-item">Entregável</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 0</div><div>12/04 a 18/04</div><div>Setup Inicial</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 1</div><div>19/04 a 25/04</div><div>Autenticação</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 2</div><div>26/04 a 02/05</div><div>Perfil e Veículos</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 3</div><div>03/05 a 09/05</div><div>Geolocalização</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 4</div><div>10/05 a 16/05</div><div>Filtros</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 5</div><div>17/05 a 23/05</div><div>Prestadores</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 6</div><div>24/05 a 30/05</div><div>Orçamentos</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 7</div><div>31/05 a 06/06</div><div>Ranking + Notificações</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 8</div><div>07/06 a 13/06</div><div>Avaliações</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 9</div><div>14/06 a 20/06</div><div>Ofertas + Dashboards</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 10</div><div>21/06 a 27/06</div><div>IA e Recomendações</div></div>
-                        <div class="schedule-row"><div class="sprint-id">Sprint 11</div><div>28/06 a 02/07</div><div>Entrega Final</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 0</div><div style="color: white;">12/04 a 18/04</div><div style="color: white;">Setup Inicial</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 1</div><div style="color: white;">19/04 a 25/04</div><div style="color: white;">Autenticação</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 2</div><div style="color: white;">26/04 a 02/05</div><div style="color: white;">Perfil e Veículos</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 3</div><div style="color: white;">03/05 a 09/05</div><div style="color: white;">Geolocalização</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 4</div><div style="color: white;">10/05 a 16/05</div><div style="color: white;">Filtros</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 5</div><div style="color: white;">17/05 a 23/05</div><div style="color: white;">Prestadores</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 6</div><div style="color: white;">24/05 a 30/05</div><div style="color: white;">Orçamentos</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 7</div><div style="color: white;">31/05 a 06/06</div><div style="color: white;">Ranking + Notificações</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 8</div><div style="color: white;">07/06 a 13/06</div><div style="color: white;">Avaliações</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 9</div><div style="color: white;">14/06 a 20/06</div><div style="color: white;">Ofertas + Dashboards</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 10</div><div style="color: white;">21/06 a 27/06</div><div style="color: white;">IA e Recomendações</div></div>
+                        <div class="schedule-row"><div class="sprint-id">Sprint 11</div><div style="color: white;">28/06 a 02/07</div><div style="color: white;">Entrega Final</div></div>
                     </div>
-                    <div style="margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; text-align: center;">
+                    <div style="margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; text-align: center; color: white;">
                         <i class="fas fa-user" style="color:#fbbf24;"></i> Jean L. Alba → Frontend (Kotlin) &nbsp;&nbsp;|&nbsp;&nbsp;
                         <i class="fas fa-user" style="color:#fbbf24;"></i> Junior B. de Souza → Backend (Node.js)
                     </div>
@@ -1214,10 +1383,10 @@
                                 </div>
                             </div>
                             <div style="display: flex; gap: 15px; margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; justify-content: center;">
-                                <div><span style="background:#3b82f6; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Alpha: <strong>02/05</strong></div>
-                                <div><span style="background:#fbbf24; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Beta: <strong>16/05</strong></div>
-                                <div><span style="background:#22c55e; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP RC: <strong>13/06</strong></div>
-                                <div><span style="background:#8b5cf6; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Final: <strong>02/07</strong></div>
+                                <div style="color: white;"><span style="background:#3b82f6; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Alpha: <strong>02/05</strong></div>
+                                <div style="color: white;"><span style="background:#fbbf24; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Beta: <strong>16/05</strong></div>
+                                <div style="color: white;"><span style="background:#22c55e; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP RC: <strong>13/06</strong></div>
+                                <div style="color: white;"><span style="background:#8b5cf6; width:8px; height:8px; display:inline-block; border-radius:50%;"></span> MVP Final: <strong>02/07</strong></div>
                             </div>
                         </div>
                     </div>
@@ -1254,8 +1423,8 @@
                                 </div>
                             </div>
                             <div class="qa-section">
-                                <div class="qa-header"><div class="qa-icon"><i class="fas fa-question-circle"></i></div><div class="qa-title">📌 PERGUNTAS?</div></div>
-                                <div class="qa-text">Obrigado pela atenção! Estamos disponíveis para esclarecer qualquer dúvida sobre o projeto Podium.</div>
+                                <div class="qa-header" style="color: white;"><div class="qa-icon"><i style="color: white;" class="fas fa-question-circle"></i></div><div class="qa-title">📌 PERGUNTAS?</div></div>
+                                <div class="qa-text" style="color: white;">Obrigado pela atenção! Estamos disponíveis para esclarecer qualquer dúvida sobre o projeto Podium.</div>
                             </div>
                         </div>
                     </div>
@@ -1275,7 +1444,14 @@
     <!-- Page Counter -->
     <div class="page-counter" id="pageCounter">Slide <span id="currentPage">1</span> / <span id="totalPages">13</span></div>
 </div>
-
+<!-- Modal de Zoom para Imagens -->
+<div id="imageModal" class="image-modal">
+    <div class="close-modal">&times;</div>
+    <div class="modal-container" id="modalContainer">
+        <img id="modalImage" class="modal-image" src="" alt="Diagrama Ampliado">
+    </div>
+</div>
+</div>
 <script>
     const slides = document.querySelectorAll('.slide');
     const prevBtn = document.getElementById('prevBtn');
@@ -1351,6 +1527,157 @@
             prevSlide();
         } else if (e.key === 'ArrowRight') {
             nextSlide();
+        }
+    });
+    // Modal de Zoom para Imagens - CORRIGIDO
+    const modal = document.getElementById('imageModal');
+    const modalContainer = document.getElementById('modalContainer');
+    const modalImg = document.getElementById('modalImage');
+    const closeModal = document.querySelector('.close-modal');
+    
+    let isPanning = false;
+    let startX = 0;
+    let startY = 0;
+    let scrollLeft = 0;
+    let scrollTop = 0;
+    let currentScale = 1;
+    
+    // Função para resetar o zoom e scroll ao abrir
+    function resetZoomAndScroll() {
+        currentScale = 1;
+        modalImg.style.transform = `scale(${currentScale})`;
+        modalContainer.scrollLeft = 0;
+        modalContainer.scrollTop = 0;
+        modalContainer.style.cursor = 'grab';
+    }
+    
+    // Adiciona evento de clique em todas as imagens dentro de .diagram-placeholder
+    document.querySelectorAll('.diagram-placeholder img').forEach(img => {
+        img.addEventListener('click', function(e) {
+            e.stopPropagation();
+            modal.classList.add('active');
+            modalImg.src = this.src;
+            
+            // Aguarda a imagem carregar para calcular o tamanho ideal
+            modalImg.onload = function() {
+                resetZoomAndScroll();
+            };
+            
+            // Se a imagem já estiver no cache
+            if (modalImg.complete) {
+                resetZoomAndScroll();
+            }
+        });
+    });
+    
+    // Fechar modal ao clicar no X
+    function closeModalFunc() {
+        modal.classList.remove('active');
+        resetZoomAndScroll();
+        isPanning = false;
+    }
+    
+    closeModal.addEventListener('click', closeModalFunc);
+    
+    // Fechar ao clicar fora da imagem (no container)
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal || e.target === modalContainer) {
+            closeModalFunc();
+        }
+    });
+    
+    // Zoom com scroll na imagem
+    modalImg.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        let delta = e.deltaY > 0 ? -0.15 : 0.15;
+        let newScale = Math.min(Math.max(currentScale + delta, 1), 4);
+        
+        if (newScale !== currentScale) {
+            // Guarda a posição do mouse relativa à imagem
+            const rect = modalImg.getBoundingClientRect();
+            const containerRect = modalContainer.getBoundingClientRect();
+            
+            // Calcula o ponto central do zoom baseado na posição do mouse
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            const percentX = mouseX / rect.width;
+            const percentY = mouseY / rect.height;
+            
+            // Aplica o novo scale
+            currentScale = newScale;
+            modalImg.style.transform = `scale(${currentScale})`;
+            
+            // Ajusta o scroll para manter o ponto sob o mouse
+            if (currentScale > 1) {
+                const newScrollLeft = (percentX * modalImg.offsetWidth * currentScale) - (containerRect.width / 2);
+                const newScrollTop = (percentY * modalImg.offsetHeight * currentScale) - (containerRect.height / 2);
+                modalContainer.scrollLeft = Math.max(0, newScrollLeft);
+                modalContainer.scrollTop = Math.max(0, newScrollTop);
+            }
+        }
+    });
+    
+    // Pan (arrastar) functionality - só ativa quando zoom > 1
+    modalContainer.addEventListener('mousedown', function(e) {
+        if (currentScale > 1 && e.target === modalContainer) {
+            isPanning = true;
+            startX = e.pageX - modalContainer.offsetLeft;
+            startY = e.pageY - modalContainer.offsetTop;
+            scrollLeft = modalContainer.scrollLeft;
+            scrollTop = modalContainer.scrollTop;
+            modalContainer.style.cursor = 'grabbing';
+            e.preventDefault();
+        }
+    });
+    
+    window.addEventListener('mousemove', function(e) {
+        if (!isPanning) return;
+        e.preventDefault();
+        const x = e.pageX - modalContainer.offsetLeft;
+        const y = e.pageY - modalContainer.offsetTop;
+        const walkX = (x - startX);
+        const walkY = (y - startY);
+        modalContainer.scrollLeft = scrollLeft - walkX;
+        modalContainer.scrollTop = scrollTop - walkY;
+    });
+    
+    window.addEventListener('mouseup', function() {
+        if (isPanning) {
+            isPanning = false;
+            modalContainer.style.cursor = 'grab';
+        }
+    });
+    
+    // Touch support for mobile
+    modalContainer.addEventListener('touchstart', function(e) {
+        if (currentScale > 1) {
+            isPanning = true;
+            startX = e.touches[0].pageX - modalContainer.offsetLeft;
+            startY = e.touches[0].pageY - modalContainer.offsetTop;
+            scrollLeft = modalContainer.scrollLeft;
+            scrollTop = modalContainer.scrollTop;
+            e.preventDefault();
+        }
+    });
+    
+    window.addEventListener('touchmove', function(e) {
+        if (!isPanning) return;
+        const x = e.touches[0].pageX - modalContainer.offsetLeft;
+        const y = e.touches[0].pageY - modalContainer.offsetTop;
+        const walkX = (x - startX);
+        const walkY = (y - startY);
+        modalContainer.scrollLeft = scrollLeft - walkX;
+        modalContainer.scrollTop = scrollTop - walkY;
+    });
+    
+    window.addEventListener('touchend', function() {
+        isPanning = false;
+    });
+    
+    // Fechar com tecla ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModalFunc();
         }
     });
     
